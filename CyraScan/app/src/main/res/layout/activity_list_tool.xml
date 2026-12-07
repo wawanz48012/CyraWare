@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp">
+
+    <TextView android:id="@+id/txtTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="20sp" android:textStyle="bold" android:layout_marginBottom="8dp" />
+    <TextView android:id="@+id/txtInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="14sp" android:layout_marginBottom="8dp" />
+    <ListView android:id="@+id/listItems" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnUp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Naik" />
+        <Button android:id="@+id/btnDown" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Turun" />
+        <Button android:id="@+id/btnRemove" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Buang" />
+    </LinearLayout>
+    <Button android:id="@+id/btnAdd" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tambah File" />
+    <Button android:id="@+id/btnAddHistory" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tambah dari History" />
+    <Button android:id="@+id/btnPreset" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preset DPI: Normal 200" />
+    <Button android:id="@+id/btnRun" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Jalankan" />
+</LinearLayout>

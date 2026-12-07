@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="24dp" android:gravity="center_horizontal">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="CyraScan" android:textSize="32sp" android:textStyle="bold" android:layout_marginTop="48dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Scanner dokumen offline" android:textSize="15sp" android:layout_marginBottom="40dp" />
+
+    <Button android:id="@+id/btnCamera" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Scan dari Kamera" android:layout_marginBottom="12dp" />
+    <Button android:id="@+id/btnGallery" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Scan dari Galeri" android:layout_marginBottom="12dp" />
+    <Button android:id="@+id/btnHistory" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="History" android:layout_marginBottom="12dp" />
+    <Button android:id="@+id/btnDocMgmt" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Document Management" />
+</LinearLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="24dp" android:gravity="center_horizontal">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Document Management" android:textSize="24sp" android:textStyle="bold"
+        android:layout_marginTop="32dp" android:layout_marginBottom="32dp" />
+
+    <Button android:id="@+id/btnCreatePdf" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Buat PDF dari Gambar" android:layout_marginBottom="12dp" />
+    <Button android:id="@+id/btnSplit" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Split PDF per Halaman" android:layout_marginBottom="12dp" />
+    <Button android:id="@+id/btnMerge" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Gabung PDF" android:layout_marginBottom="12dp" />
+    <Button android:id="@+id/btnResize" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Resize DPI" />
+</LinearLayout>

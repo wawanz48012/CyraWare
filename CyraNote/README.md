@@ -47,8 +47,9 @@ redo untuk riwayat teks catatan. Di bawah tengah header ada accordion
 berupa lingkaran kecil dengan v di dalamnya; background accordion adalah
 turunan warna tema yang lebih gelap dari header dan footer, bukan putih,
 dan tap lingkaran itu membuka atau menutup accordion. Isi accordion adalah
-item persegi berisi icon saja untuk potong, salin, dan tempel, yang bisa
-di-slide ke kanan dan kiri secara infinite loop.
+item persegi berisi icon saja untuk potong, salin, tempel, bold, dan
+italic, yang bisa di-slide ke kanan dan kiri secara infinite loop. Bold
+membungkus teks terpilih dengan penanda `**`, italic dengan penanda `*`.
 
 ## Tahap berikutnya
 

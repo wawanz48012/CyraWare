@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -185,6 +186,28 @@ fun NoteEditorScreen(
         val clipboardText = clipboardManager.getText()?.text.orEmpty()
         if (clipboardText.isNotEmpty()) {
             replaceSelection(clipboardText)
+        }
+    }
+
+    fun wrapSelection(marker: String) {
+        if (locked) return
+        val selection = bodyValue.selection
+        if (selection.collapsed) {
+            replaceSelection(marker + marker)
+            val cursor = selection.start + marker.length
+            bodyValue = bodyValue.copy(selection = TextRange(cursor))
+            return
+        }
+        val selected = text.substring(selection.min, selection.max)
+        val alreadyWrapped = selected.startsWith(marker) &&
+            selected.endsWith(marker) &&
+            selected.length > marker.length * 2
+        if (alreadyWrapped) {
+            replaceSelection(
+                selected.removePrefix(marker).removeSuffix(marker)
+            )
+        } else {
+            replaceSelection(marker + selected + marker)
         }
     }
 
@@ -373,11 +396,13 @@ fun NoteEditorScreen(
                             pageSpacing = 16.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) { page ->
-                            val itemIndex = page % 3
+                            val itemIndex = page % 5
                             val icon = when (itemIndex) {
                                 0 -> "✂"
                                 1 -> "⧉"
-                                else -> "📋"
+                                2 -> "📋"
+                                3 -> "B"
+                                else -> "I"
                             }
                             val isActive = page == accordionPagerState.currentPage
                             Box(
@@ -393,7 +418,9 @@ fun NoteEditorScreen(
                                         when (itemIndex) {
                                             0 -> cutText()
                                             1 -> copyText()
-                                            else -> pasteText()
+                                            2 -> pasteText()
+                                            3 -> wrapSelection("**")
+                                            else -> wrapSelection("*")
                                         }
                                     },
                                 contentAlignment = Alignment.Center
@@ -401,6 +428,16 @@ fun NoteEditorScreen(
                                 Text(
                                     text = icon,
                                     fontSize = 26.sp,
+                                    fontWeight = if (itemIndex == 3) {
+                                        FontWeight.Bold
+                                    } else {
+                                        FontWeight.Normal
+                                    },
+                                    fontStyle = if (itemIndex == 4) {
+                                        FontStyle.Italic
+                                    } else {
+                                        FontStyle.Normal
+                                    },
                                     color = Color(0xFF1A1A1A)
                                 )
                             }

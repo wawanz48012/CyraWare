@@ -45,7 +45,7 @@ untuk memilih seluruh teks agar bisa dihapus dengan backspace keyboard,
 Export, Warp untuk word wrap teks membungkus ke baris bawah, dan Size
 dengan lima pilihan ukuran line catatan ini: Tiny, Small, Normal, Big,
 dan Giant. Body catatan mempunyai lignes tipis opacity rendah sesuai
-warna tema, dengan jarak mengikuti ukuran line Size; saat Warp mati
+warna tema, spacing antar baris sekitar 4px, dengan jarak mengikuti ukuran line Size; saat Warp mati
 lignes memanjang mengikuti catatan yang sangat panjang ke kanan, saat
 Warp aktif teks membungkus menyatu ke bawah dalam lignes berikutnya. Footer editor berisi hitungan karakter serta tombol undo dan
 redo untuk riwayat teks catatan. Header dan accordion dibuat 75% dari

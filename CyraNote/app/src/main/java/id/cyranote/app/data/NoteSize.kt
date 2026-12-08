@@ -5,9 +5,9 @@ enum class NoteSize(
     val fontSize: Int,
     val lineHeight: Int
 ) {
-    TINY("Tiny", 14, 21),
-    SMALL("Small", 16, 24),
-    NORMAL("Normal", 18, 27),
-    BIG("Big", 22, 33),
-    GIANT("Giant", 28, 42)
+    TINY("Tiny", 14, 18),
+    SMALL("Small", 16, 20),
+    NORMAL("Normal", 18, 22),
+    BIG("Big", 22, 26),
+    GIANT("Giant", 28, 32)
 }

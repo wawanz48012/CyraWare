@@ -22,7 +22,7 @@ fun ExportFormatDialog(
                     onClick = { onSelect(false) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Teks biasa (.txt)", modifier = Modifier.fillMaxWidth())
+                    Text("Teks bebas (allfiles*)", modifier = Modifier.fillMaxWidth())
                 }
                 TextButton(
                     onClick = { onSelect(true) },

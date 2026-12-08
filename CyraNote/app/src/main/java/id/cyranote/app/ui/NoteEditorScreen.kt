@@ -297,6 +297,7 @@ fun NoteEditorScreen(
         topBar = {
             Column(modifier = Modifier.background(headerColor)) {
                 TopAppBar(
+                    modifier = Modifier.height(48.dp),
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Text(text = "‹", fontSize = 32.sp, color = headerTextColor)
@@ -467,7 +468,7 @@ fun NoteEditorScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(75.dp)
+                            .height(56.dp)
                             .background(color.accordionBackground),
                         contentAlignment = Alignment.Center
                     ) {
@@ -492,7 +493,7 @@ fun NoteEditorScreen(
                             val isActive = page == accordionPagerState.currentPage
                             Box(
                                 modifier = Modifier
-                                    .size(56.dp)
+                                    .size(42.dp)
                                     .clip(RoundedCornerShape(14.dp))
                                     .background(
                                         Color.White.copy(
@@ -516,7 +517,7 @@ fun NoteEditorScreen(
                             ) {
                                 Text(
                                     text = icon,
-                                    fontSize = 26.sp,
+                                    fontSize = 20.sp,
                                     fontWeight = if (itemIndex == 3) {
                                         FontWeight.Bold
                                     } else {
@@ -574,7 +575,8 @@ fun NoteEditorScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .height(28.dp)
+                        .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -597,11 +599,12 @@ fun NoteEditorScreen(
                                 onTextChange(previous)
                             }
                         },
-                        enabled = !locked && undoStack.isNotEmpty()
+                        enabled = !locked && undoStack.isNotEmpty(),
+                        modifier = Modifier.size(28.dp)
                     ) {
                         Text(
                             text = "↶",
-                            fontSize = 24.sp,
+                            fontSize = 18.sp,
                             color = if (!locked && undoStack.isNotEmpty()) {
                                 headerTextColor
                             } else {
@@ -622,11 +625,12 @@ fun NoteEditorScreen(
                                 onTextChange(next)
                             }
                         },
-                        enabled = !locked && redoStack.isNotEmpty()
+                        enabled = !locked && redoStack.isNotEmpty(),
+                        modifier = Modifier.size(28.dp)
                     ) {
                         Text(
                             text = "↷",
-                            fontSize = 24.sp,
+                            fontSize = 18.sp,
                             color = if (!locked && redoStack.isNotEmpty()) {
                                 headerTextColor
                             } else {

@@ -70,21 +70,26 @@ fun NoteListScreen(
     var filterColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
     var showColorFilter by rememberSaveable { mutableStateOf(false) }
     var themeNote by remember { mutableStateOf<Note?>(null) }
+    var showExportFormat by remember { mutableStateOf(false) }
+    var exportMarkdown by remember { mutableStateOf(false) }
     val filterColor = NoteColor.valueOf(filterColorName)
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
+    fun writeExport(uri: android.net.Uri?) {
         val note = exportNote
         exportNote = null
         if (uri != null && note != null) {
             scope.launch {
                 val saved = runCatching {
                     context.contentResolver.openOutputStream(uri)?.use { output ->
-                        output.write("${note.title}\n\n${note.body}\n".toByteArray(Charsets.UTF_8))
+                        val content = if (exportMarkdown) {
+                            "# ${note.title}\n\n${note.body}\n"
+                        } else {
+                            "${note.title}\n\n${note.body}\n"
+                        }
+                        output.write(content.toByteArray(Charsets.UTF_8))
                     } ?: error("File tidak bisa dibuka")
                 }.isSuccess
                 snackbarHostState.showSnackbar(
@@ -93,6 +98,14 @@ fun NoteListScreen(
             }
         }
     }
+
+    val exportTxtLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri -> writeExport(uri) }
+
+    val exportMdLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri -> writeExport(uri) }
 
     val visibleNotes = notes
         .filter { note ->
@@ -217,11 +230,7 @@ fun NoteListScreen(
                             },
                             onExport = {
                                 exportNote = note
-                                val safeName = note.title
-                                    .replace(Regex("[^A-Za-z0-9 _-]"), "")
-                                    .trim()
-                                    .ifBlank { "catatan" }
-                                exportLauncher.launch("$safeName.txt")
+                                showExportFormat = true
                             },
                             onTheme = { themeNote = note }
                         )
@@ -239,6 +248,31 @@ fun NoteListScreen(
             onConfirm = { selected ->
                 filterColorName = selected.name
                 showColorFilter = false
+            }
+        )
+    }
+
+    if (showExportFormat) {
+        ExportFormatDialog(
+            onDismiss = {
+                showExportFormat = false
+                exportNote = null
+            },
+            onSelect = { markdown ->
+                exportMarkdown = markdown
+                showExportFormat = false
+                val note = exportNote
+                if (note != null) {
+                    val safeName = note.title
+                        .replace(Regex("[^A-Za-z0-9 _-]"), "")
+                        .trim()
+                        .ifBlank { "catatan" }
+                    if (markdown) {
+                        exportMdLauncher.launch("$safeName.md")
+                    } else {
+                        exportTxtLauncher.launch("$safeName.txt")
+                    }
+                }
             }
         )
     }

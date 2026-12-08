@@ -108,6 +108,8 @@ fun NoteEditorScreen(
     var unlockForEdit by remember { mutableStateOf(false) }
     var passwordInput by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf("") }
+    var showExportFormat by remember { mutableStateOf(false) }
+    var exportMarkdown by remember { mutableStateOf(false) }
     var bodyLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var findQuery by remember { mutableStateOf("") }
     var findIndex by remember { mutableIntStateOf(0) }
@@ -131,9 +133,7 @@ fun NoteEditorScreen(
         .count { it == '\n' } + 1
     val totalLines = text.count { it == '\n' } + 1
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
+    fun writeExport(uri: android.net.Uri?) {
         if (uri != null) {
             scope.launch {
                 val saved = runCatching {
@@ -141,9 +141,12 @@ fun NoteEditorScreen(
                         val subject = title.ifBlank {
                             text.lines().firstOrNull().orEmpty()
                         }
-                        output.write(
-                            "$subject\n\n$text\n".toByteArray(Charsets.UTF_8)
-                        )
+                        val content = if (exportMarkdown) {
+                            "# $subject\n\n$text\n"
+                        } else {
+                            "$subject\n\n$text\n"
+                        }
+                        output.write(content.toByteArray(Charsets.UTF_8))
                     } ?: error("File tidak bisa dibuka")
                 }.isSuccess
                 snackbarHostState.showSnackbar(
@@ -152,6 +155,14 @@ fun NoteEditorScreen(
             }
         }
     }
+
+    val exportTxtLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri -> writeExport(uri) }
+
+    val exportMdLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri -> writeExport(uri) }
 
     val findMatches = remember(text, findQuery) {
         if (findQuery.isBlank()) {
@@ -463,11 +474,7 @@ fun NoteEditorScreen(
                                     text = { Text("Export") },
                                     onClick = {
                                         menuExpanded = false
-                                        val safeName = title
-                                            .replace(Regex("[^A-Za-z0-9 _-]"), "")
-                                            .trim()
-                                            .ifBlank { "catatan" }
-                                        exportLauncher.launch("$safeName.txt")
+                                        showExportFormat = true
                                     }
                                 )
                                 DropdownMenuItem(
@@ -809,6 +816,28 @@ fun NoteEditorScreen(
                     )
                 }
                 innerTextField()
+            }
+        )
+    }
+
+    if (showExportFormat) {
+        ExportFormatDialog(
+            onDismiss = { showExportFormat = false },
+            onSelect = { markdown ->
+                exportMarkdown = markdown
+                showExportFormat = false
+                val subject = title.ifBlank {
+                    text.lines().firstOrNull().orEmpty()
+                }
+                val safeName = subject
+                    .replace(Regex("[^A-Za-z0-9 _-]"), "")
+                    .trim()
+                    .ifBlank { "catatan" }
+                if (markdown) {
+                    exportMdLauncher.launch("$safeName.md")
+                } else {
+                    exportTxtLauncher.launch("$safeName.txt")
+                }
             }
         )
     }

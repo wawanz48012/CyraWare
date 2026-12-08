@@ -31,7 +31,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -65,6 +67,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,7 +86,8 @@ fun NoteEditorScreen(
     color: NoteColor,
     onColorChange: (NoteColor) -> Unit,
     locked: Boolean,
-    onLockedChange: (Boolean) -> Unit,
+    lockPasswordHash: String,
+    onLockedChange: (Boolean, String) -> Unit,
     wrap: Boolean,
     onWrapChange: (Boolean) -> Unit,
     size: NoteSize,
@@ -99,6 +103,11 @@ fun NoteEditorScreen(
     var showFind by remember { mutableStateOf(false) }
     var accordionExpanded by remember { mutableStateOf(false) }
     var showSizePicker by remember { mutableStateOf(false) }
+    var showSetPassword by remember { mutableStateOf(false) }
+    var showUnlockPassword by remember { mutableStateOf(false) }
+    var unlockForEdit by remember { mutableStateOf(false) }
+    var passwordInput by remember { mutableStateOf("") }
+    var passwordError by remember { mutableStateOf("") }
     var bodyLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var findQuery by remember { mutableStateOf("") }
     var findIndex by remember { mutableIntStateOf(0) }
@@ -400,7 +409,14 @@ fun NoteEditorScreen(
                                         text = { Text("Ubah") },
                                         onClick = {
                                             menuExpanded = false
-                                            onUbah()
+                                            if (locked && lockPasswordHash.isNotEmpty()) {
+                                                unlockForEdit = true
+                                                passwordInput = ""
+                                                passwordError = ""
+                                                showUnlockPassword = true
+                                            } else {
+                                                onUbah()
+                                            }
                                         }
                                     )
                                 }
@@ -417,7 +433,18 @@ fun NoteEditorScreen(
                                     },
                                     onClick = {
                                         menuExpanded = false
-                                        onLockedChange(!locked)
+                                        passwordInput = ""
+                                        passwordError = ""
+                                        if (locked) {
+                                            if (lockPasswordHash.isEmpty()) {
+                                                onLockedChange(false, "")
+                                            } else {
+                                                unlockForEdit = false
+                                                showUnlockPassword = true
+                                            }
+                                        } else {
+                                            showSetPassword = true
+                                        }
                                     }
                                 )
                                 DropdownMenuItem(
@@ -786,6 +813,99 @@ fun NoteEditorScreen(
         )
     }
 
+    if (showSetPassword) {
+        AlertDialog(
+            onDismissRequest = { showSetPassword = false },
+            title = { Text("Kunci catatan") },
+            text = {
+                Column {
+                    Text("Buat password simpel, teks atau angka")
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = passwordInput,
+                        onValueChange = {
+                            passwordInput = it
+                            passwordError = ""
+                        },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        label = { Text("Password") }
+                    )
+                    if (passwordError.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(passwordError, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (passwordInput.isEmpty()) {
+                            passwordError = "Password tidak boleh kosong"
+                        } else {
+                            onLockedChange(true, hashPassword(passwordInput))
+                            passwordInput = ""
+                            showSetPassword = false
+                        }
+                    }
+                ) { Text("Kunci") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSetPassword = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+    if (showUnlockPassword) {
+        AlertDialog(
+            onDismissRequest = { showUnlockPassword = false },
+            title = { Text("Buka kunci") },
+            text = {
+                Column {
+                    Text("Masukkan password catatan ini")
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = passwordInput,
+                        onValueChange = {
+                            passwordInput = it
+                            passwordError = ""
+                        },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        label = { Text("Password") }
+                    )
+                    if (passwordError.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(passwordError, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (hashPassword(passwordInput) == lockPasswordHash) {
+                            onLockedChange(false, "")
+                            passwordInput = ""
+                            showUnlockPassword = false
+                            if (unlockForEdit) {
+                                onUbah()
+                            }
+                        } else {
+                            passwordError = "Password salah"
+                        }
+                    }
+                ) { Text("Buka") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUnlockPassword = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
     if (showSizePicker) {
         Dialog(onDismissRequest = { showSizePicker = false }) {
             Surface(
@@ -828,4 +948,11 @@ fun NoteEditorScreen(
             }
         )
     }
+}
+
+
+private fun hashPassword(password: String): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+        .digest(password.toByteArray(Charsets.UTF_8))
+    return digest.joinToString("") { "%02x".format(it) }
 }

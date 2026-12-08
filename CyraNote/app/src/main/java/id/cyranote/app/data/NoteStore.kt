@@ -23,6 +23,7 @@ object NoteStore {
                     pinned = item.optBoolean("pinned"),
                     locked = item.optBoolean("locked"),
                     wrap = item.optBoolean("wrap", true),
+                    lockPasswordHash = item.optString("lockPasswordHash"),
                     size = runCatching {
                         NoteSize.valueOf(item.optString("size"))
                     }.getOrDefault(NoteSize.NORMAL),
@@ -48,6 +49,7 @@ object NoteStore {
                         .put("locked", note.locked)
                         .put("wrap", note.wrap)
                         .put("size", note.size.name)
+                        .put("lockPasswordHash", note.lockPasswordHash)
                         .put("color", note.color.name)
                 )
             }

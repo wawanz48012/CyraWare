@@ -9,7 +9,8 @@ data class Note(
     val color: NoteColor = NoteColor.BLANK,
     val locked: Boolean = false,
     val wrap: Boolean = true,
-    val size: NoteSize = NoteSize.NORMAL
+    val size: NoteSize = NoteSize.NORMAL,
+    val lockPasswordHash: String = ""
 )
 
 val sampleNotes = listOf(

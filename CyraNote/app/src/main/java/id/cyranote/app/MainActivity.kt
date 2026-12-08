@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
             var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
             var editorColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
             var editorLocked by rememberSaveable { mutableStateOf(false) }
+            var editorLockPasswordHash by rememberSaveable { mutableStateOf("") }
             val editorColor = NoteColor.valueOf(editorColorName)
             var editorWrap by rememberSaveable { mutableStateOf(true) }
             var editorSizeName by rememberSaveable { mutableStateOf(NoteSize.NORMAL.name) }
@@ -45,7 +46,8 @@ class MainActivity : ComponentActivity() {
                 color: NoteColor = editorColor,
                 locked: Boolean = editorLocked,
                 wrap: Boolean = editorWrap,
-                size: NoteSize = editorSize
+                size: NoteSize = editorSize,
+                lockPasswordHash: String = editorLockPasswordHash
             ) {
                 editorTitle = title
                 editorText = text
@@ -53,6 +55,7 @@ class MainActivity : ComponentActivity() {
                 editorLocked = locked
                 editorWrap = wrap
                 editorSizeName = size.name
+                editorLockPasswordHash = lockPasswordHash
                 val currentId = editingNoteId
                 if (title.isBlank() && text.isBlank()) {
                     if (currentId != null) {
@@ -77,7 +80,8 @@ class MainActivity : ComponentActivity() {
                             color = color,
                             locked = locked,
                             wrap = wrap,
-                            size = size
+                            size = size,
+                            lockPasswordHash = lockPasswordHash
                         )
                     )
                 } else {
@@ -91,7 +95,8 @@ class MainActivity : ComponentActivity() {
                                     color = color,
                                     locked = locked,
                                     wrap = wrap,
-                                    size = size
+                                    size = size,
+                                    lockPasswordHash = lockPasswordHash
                                 )
                             } else {
                                 note
@@ -113,8 +118,14 @@ class MainActivity : ComponentActivity() {
                             autosave(editorTitle, editorText, color = it)
                         },
                         locked = editorLocked,
-                        onLockedChange = {
-                            autosave(editorTitle, editorText, locked = it)
+                        lockPasswordHash = editorLockPasswordHash,
+                        onLockedChange = { locked, hash ->
+                            autosave(
+                                editorTitle,
+                                editorText,
+                                locked = locked,
+                                lockPasswordHash = hash
+                            )
                         },
                         wrap = editorWrap,
                         onWrapChange = {
@@ -138,6 +149,7 @@ class MainActivity : ComponentActivity() {
                             editingNoteId = null
                             editorColorName = NoteColor.BLANK.name
                             editorLocked = false
+                            editorLockPasswordHash = ""
                             editorWrap = true
                             editorSizeName = NoteSize.NORMAL.name
                             editorViewMode = false
@@ -149,6 +161,7 @@ class MainActivity : ComponentActivity() {
                             editingNoteId = note.id
                             editorColorName = note.color.name
                             editorLocked = note.locked
+                            editorLockPasswordHash = note.lockPasswordHash
                             editorWrap = note.wrap
                             editorSizeName = note.size.name
                             editorViewMode = true

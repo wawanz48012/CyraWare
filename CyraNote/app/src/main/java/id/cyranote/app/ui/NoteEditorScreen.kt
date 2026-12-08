@@ -211,6 +211,24 @@ fun NoteEditorScreen(
         }
     }
 
+    fun insertTab() {
+        if (locked) return
+        val selection = bodyValue.selection
+        if (selection.collapsed) {
+            replaceSelection("\t")
+            return
+        }
+        val selected = text.substring(selection.min, selection.max)
+        if (!selected.contains("\n")) {
+            replaceSelection("\t")
+            return
+        }
+        val indented = selected.lines().joinToString("\n") { line ->
+            "\t" + line
+        }
+        replaceSelection(indented)
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -396,13 +414,14 @@ fun NoteEditorScreen(
                             pageSpacing = 16.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) { page ->
-                            val itemIndex = page % 5
+                            val itemIndex = page % 6
                             val icon = when (itemIndex) {
                                 0 -> "✂"
                                 1 -> "⧉"
                                 2 -> "📋"
                                 3 -> "B"
-                                else -> "I"
+                                4 -> "I"
+                                else -> "⇥"
                             }
                             val isActive = page == accordionPagerState.currentPage
                             Box(
@@ -420,7 +439,8 @@ fun NoteEditorScreen(
                                             1 -> copyText()
                                             2 -> pasteText()
                                             3 -> wrapSelection("**")
-                                            else -> wrapSelection("*")
+                                            4 -> wrapSelection("*")
+                                            else -> insertTab()
                                         }
                                     },
                                 contentAlignment = Alignment.Center

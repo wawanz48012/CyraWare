@@ -47,7 +47,8 @@ dengan lima pilihan ukuran line catatan ini: Tiny, Small, Normal, Big,
 dan Giant. Body catatan mempunyai lignes tipis opacity rendah sesuai
 warna tema, spacing antar baris sekitar 4px, dengan jarak mengikuti ukuran line Size; saat Warp mati
 lignes memanjang mengikuti catatan yang sangat panjang ke kanan, saat
-Warp aktif teks membungkus menyatu ke bawah dalam lignes berikutnya. Footer editor berisi hitungan karakter serta tombol undo dan
+Warp aktif teks membungkus menyatu ke bawah dalam satu baris yang sama,
+sehingga lignes hanya digambar sekali di paling bawah baris itu. Footer editor berisi hitungan karakter serta tombol undo dan
 redo untuk riwayat teks catatan. Header dan accordion dibuat 75% dari
 tinggi sebelumnya, footer 50%, agar body catatan lebih lega. Di bawah tengah header ada accordion
 berupa lingkaran kecil dengan v di dalamnya; background accordion adalah

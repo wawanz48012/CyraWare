@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -95,6 +96,7 @@ fun NoteEditorScreen(
     var showFind by remember { mutableStateOf(false) }
     var accordionExpanded by remember { mutableStateOf(false) }
     var showSizePicker by remember { mutableStateOf(false) }
+    var bodyLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var findQuery by remember { mutableStateOf("") }
     var findIndex by remember { mutableIntStateOf(0) }
     var undoStack by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -682,6 +684,7 @@ fun NoteEditorScreen(
                 onTextChange(newValue.text)
             },
             readOnly = locked,
+            onTextLayout = { bodyLayout = it },
             textStyle = TextStyle(
                 color = Color(0xFF1A1A1A),
                 fontSize = size.fontSize.sp,
@@ -705,7 +708,32 @@ fun NoteEditorScreen(
                     val lineSpacing = bodyLineHeight.dp.toPx()
                     val topPadding = 12.dp.toPx()
                     val lineColor = color.accordionBackground.copy(alpha = 0.45f)
-                    var y = topPadding + lineSpacing
+                    val layout = bodyLayout
+                    val logicalBottoms = mutableListOf<Float>()
+                    if (layout != null && text.isNotEmpty()) {
+                        for (lineIndex in 0 until layout.lineCount) {
+                            val lineEnd = layout.getLineEnd(lineIndex)
+                            val isLogicalEnd = lineEnd >= text.length ||
+                                text.getOrNull(lineEnd) == '\n'
+                            if (isLogicalEnd) {
+                                logicalBottoms.add(
+                                    topPadding + layout.getLineBottom(lineIndex)
+                                )
+                            }
+                        }
+                    }
+                    if (logicalBottoms.isEmpty()) {
+                        logicalBottoms.add(topPadding + lineSpacing)
+                    }
+                    logicalBottoms.forEach { y ->
+                        drawLine(
+                            color = lineColor,
+                            start = Offset(0f, y),
+                            end = Offset(this.size.width, y),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                    }
+                    var y = logicalBottoms.last() + lineSpacing
                     while (y < this.size.height) {
                         drawLine(
                             color = lineColor,

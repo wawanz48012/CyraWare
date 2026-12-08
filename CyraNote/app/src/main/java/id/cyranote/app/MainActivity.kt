@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var notes by remember { mutableStateOf(NoteStore.load(this)) }
             var showEditor by rememberSaveable { mutableStateOf(false) }
+            var editorViewMode by rememberSaveable { mutableStateOf(false) }
             var editorTitle by rememberSaveable { mutableStateOf("") }
             var editorText by rememberSaveable { mutableStateOf("") }
             var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -123,16 +124,34 @@ class MainActivity : ComponentActivity() {
                         onSizeChange = {
                             autosave(editorTitle, editorText, size = it)
                         },
+                        viewMode = editorViewMode,
+                        onUbah = { editorViewMode = false },
                         onBack = { showEditor = false }
                     )
                 } else {
                     NoteListScreen(
                         notes = notes,
                         onNotesChange = { updateNotes(it) },
-                                                onAddNote = {
+                        onAddNote = {
                             editorTitle = ""
-                            editorText = "" 
+                            editorText = ""
                             editingNoteId = null
+                            editorColorName = NoteColor.BLANK.name
+                            editorLocked = false
+                            editorWrap = true
+                            editorSizeName = NoteSize.NORMAL.name
+                            editorViewMode = false
+                            showEditor = true
+                        },
+                        onOpenNote = { note ->
+                            editorTitle = note.title
+                            editorText = note.body
+                            editingNoteId = note.id
+                            editorColorName = note.color.name
+                            editorLocked = note.locked
+                            editorWrap = note.wrap
+                            editorSizeName = note.size.name
+                            editorViewMode = true
                             showEditor = true
                         }
                     )

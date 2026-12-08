@@ -62,7 +62,8 @@ import kotlinx.coroutines.launch
 fun NoteListScreen(
     notes: List<Note>,
     onNotesChange: (List<Note>) -> Unit,
-    onAddNote: () -> Unit
+    onAddNote: () -> Unit,
+    onOpenNote: (Note) -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var exportNote by remember { mutableStateOf<Note?>(null) }
@@ -283,7 +284,7 @@ private fun NoteBar(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .combinedClickable(
-                    onClick = {},
+                    onClick = { onOpenNote(note) },
                     onLongClick = { menuExpanded = true }
                 )
         ) {

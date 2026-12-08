@@ -88,6 +88,8 @@ fun NoteEditorScreen(
     onWrapChange: (Boolean) -> Unit,
     size: NoteSize,
     onSizeChange: (NoteSize) -> Unit,
+    viewMode: Boolean,
+    onUbah: () -> Unit,
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
@@ -115,6 +117,7 @@ fun NoteEditorScreen(
     val headerTextColor = if (color.darkText) Color(0xFF1A1A1A) else Color.White
     val headerMutedColor = if (color.darkText) Color(0xFF5A5A5A) else Color(0xFFD9D9D9)
     val bodyLineHeight = size.lineHeight
+    val editLocked = locked || viewMode
     val cursorLine = text.take(bodyValue.selection.start.coerceIn(0, text.length))
         .count { it == '\n' } + 1
     val totalLines = text.count { it == '\n' } + 1
@@ -180,7 +183,7 @@ fun NoteEditorScreen(
     }
 
     fun cutText() {
-        if (locked || text.isEmpty()) return
+        if (editLocked || text.isEmpty()) return
         clipboardManager.setText(AnnotatedString(selectedText()))
         if (bodyValue.selection.collapsed) {
             undoStack = (undoStack + text).takeLast(100)
@@ -201,7 +204,7 @@ fun NoteEditorScreen(
     }
 
     fun pasteText() {
-        if (locked) return
+        if (editLocked) return
         val clipboardText = clipboardManager.getText()?.text.orEmpty()
         if (clipboardText.isNotEmpty()) {
             replaceSelection(clipboardText)
@@ -209,7 +212,7 @@ fun NoteEditorScreen(
     }
 
     fun wrapSelection(marker: String) {
-        if (locked) return
+        if (editLocked) return
         val selection = bodyValue.selection
         if (selection.collapsed) {
             replaceSelection(marker + marker)
@@ -231,7 +234,7 @@ fun NoteEditorScreen(
     }
 
     fun insertTab() {
-        if (locked) return
+        if (editLocked) return
         val selection = bodyValue.selection
         if (selection.collapsed) {
             replaceSelection("\t")
@@ -249,7 +252,7 @@ fun NoteEditorScreen(
     }
 
     fun transformLines(transform: (Int, String) -> String) {
-        if (locked) return
+        if (editLocked) return
         val selection = bodyValue.selection
         val start: Int
         val end: Int
@@ -327,7 +330,7 @@ fun NoteEditorScreen(
                             value = title,
                             onValueChange = onTitleChange,
                             singleLine = true,
-                            readOnly = locked,
+                            readOnly = editLocked,
                             textStyle = TextStyle(
                                 color = headerTextColor,
                                 fontSize = 20.sp,
@@ -392,6 +395,15 @@ fun NoteEditorScreen(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false }
                             ) {
+                                if (viewMode) {
+                                    DropdownMenuItem(
+                                        text = { Text("Ubah") },
+                                        onClick = {
+                                            menuExpanded = false
+                                            onUbah()
+                                        }
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text("Temukan") },
                                     onClick = {
@@ -412,7 +424,7 @@ fun NoteEditorScreen(
                                     text = { Text("Select All") },
                                     onClick = {
                                         menuExpanded = false
-                                        if (!locked) {
+                                        if (!editLocked) {
                                             bodyValue = bodyValue.copy(
                                                 selection = TextRange(0, text.length)
                                             )
@@ -499,7 +511,7 @@ fun NoteEditorScreen(
                         }
                     }
                 }
-                if (accordionExpanded) {
+                if (!viewMode && accordionExpanded) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -569,7 +581,7 @@ fun NoteEditorScreen(
                         }
                     }
                 }
-                Box(
+                if (!viewMode) Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(16.dp),
@@ -616,7 +628,11 @@ fun NoteEditorScreen(
                 ) {
                     Text(
                         text = "${text.length} karakter" +
-                            if (locked) " · Terkunci" else "",
+                            when {
+                                locked -> " · Terkunci"
+                                viewMode -> " · Mode baca"
+                                else -> ""
+                            },
                         style = MaterialTheme.typography.bodySmall,
                         color = headerMutedColor
                     )
@@ -640,13 +656,13 @@ fun NoteEditorScreen(
                                 onTextChange(previous)
                             }
                         },
-                        enabled = !locked && undoStack.isNotEmpty(),
+                        enabled = !editLocked && undoStack.isNotEmpty(),
                         modifier = Modifier.size(28.dp)
                     ) {
                         Text(
                             text = "↶",
                             fontSize = 18.sp,
-                            color = if (!locked && undoStack.isNotEmpty()) {
+                            color = if (!editLocked && undoStack.isNotEmpty()) {
                                 headerTextColor
                             } else {
                                 headerMutedColor
@@ -666,13 +682,13 @@ fun NoteEditorScreen(
                                 onTextChange(next)
                             }
                         },
-                        enabled = !locked && redoStack.isNotEmpty(),
+                        enabled = !editLocked && redoStack.isNotEmpty(),
                         modifier = Modifier.size(28.dp)
                     ) {
                         Text(
                             text = "↷",
                             fontSize = 18.sp,
-                            color = if (!locked && redoStack.isNotEmpty()) {
+                            color = if (!editLocked && redoStack.isNotEmpty()) {
                                 headerTextColor
                             } else {
                                 headerMutedColor
@@ -693,7 +709,7 @@ fun NoteEditorScreen(
                 bodyValue = newValue
                 onTextChange(newValue.text)
             },
-            readOnly = locked,
+            readOnly = editLocked,
             onTextLayout = { bodyLayout = it },
             textStyle = TextStyle(
                 color = Color(0xFF1A1A1A),

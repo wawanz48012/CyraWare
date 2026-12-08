@@ -90,7 +90,7 @@ fun NoteEditorScreen(
     val bodyFocusRequester = remember { FocusRequester() }
     val clipboardManager = LocalClipboardManager.current
     val accordionPagerState = rememberPagerState(
-        initialPage = 3000,
+        initialPage = 2700,
         pageCount = { Int.MAX_VALUE }
     )
     val context = LocalContext.current
@@ -227,6 +227,69 @@ fun NoteEditorScreen(
             "\t" + line
         }
         replaceSelection(indented)
+    }
+
+    fun transformLines(transform: (Int, String) -> String) {
+        if (locked) return
+        val selection = bodyValue.selection
+        val start: Int
+        val end: Int
+        if (selection.collapsed) {
+            start = if (selection.start == 0) {
+                0
+            } else {
+                text.lastIndexOf("\n", selection.start - 1) + 1
+            }
+            val nextNewline = text.indexOf("\n", selection.start)
+            end = if (nextNewline == -1) text.length else nextNewline
+        } else {
+            start = selection.min
+            end = selection.max
+        }
+        val target = text.substring(start, end)
+        val transformed = target.lines()
+            .mapIndexed { index, line -> transform(index, line) }
+            .joinToString("\n")
+        val newText = text.replaceRange(start, end, transformed)
+        undoStack = (undoStack + text).takeLast(100)
+        redoStack = emptyList()
+        bodyValue = TextFieldValue(
+            text = newText,
+            selection = TextRange(start + transformed.length)
+        )
+        onTextChange(newText)
+        bodyFocusRequester.requestFocus()
+    }
+
+    fun toggleNumbering() {
+        transformLines { index, line ->
+            val numbered = Regex("^\\d+\\. ").containsMatchIn(line)
+            if (numbered) {
+                line.replaceFirst(Regex("^\\d+\\. "), "")
+            } else {
+                "${index + 1}. $line"
+            }
+        }
+    }
+
+    fun toggleBullet() {
+        transformLines { _, line ->
+            if (line.startsWith("• ")) {
+                line.removePrefix("• ")
+            } else {
+                "• $line"
+            }
+        }
+    }
+
+    fun toggleCheckbox() {
+        transformLines { _, line ->
+            when {
+                line.startsWith("☐ ") -> "☑ " + line.removePrefix("☐ ")
+                line.startsWith("☑ ") -> "☐ " + line.removePrefix("☑ ")
+                else -> "☐ $line"
+            }
+        }
     }
 
     Scaffold(
@@ -414,14 +477,17 @@ fun NoteEditorScreen(
                             pageSpacing = 16.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) { page ->
-                            val itemIndex = page % 6
+                            val itemIndex = page % 9
                             val icon = when (itemIndex) {
                                 0 -> "✂"
                                 1 -> "⧉"
                                 2 -> "📋"
                                 3 -> "B"
                                 4 -> "I"
-                                else -> "⇥"
+                                5 -> "⇥"
+                                6 -> "1."
+                                7 -> "•"
+                                else -> "☐"
                             }
                             val isActive = page == accordionPagerState.currentPage
                             Box(
@@ -440,7 +506,10 @@ fun NoteEditorScreen(
                                             2 -> pasteText()
                                             3 -> wrapSelection("**")
                                             4 -> wrapSelection("*")
-                                            else -> insertTab()
+                                            5 -> insertTab()
+                                            6 -> toggleNumbering()
+                                            7 -> toggleBullet()
+                                            else -> toggleCheckbox()
                                         }
                                     },
                                 contentAlignment = Alignment.Center

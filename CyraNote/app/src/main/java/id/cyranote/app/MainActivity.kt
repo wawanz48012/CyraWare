@@ -21,6 +21,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var notes by remember { mutableStateOf(NoteStore.load(this)) }
             var showEditor by rememberSaveable { mutableStateOf(false) }
+            var editorTitle by rememberSaveable { mutableStateOf("") }
             var editorText by rememberSaveable { mutableStateOf("") }
             var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -29,27 +30,28 @@ class MainActivity : ComponentActivity() {
                 NoteStore.save(this, newNotes)
             }
 
-            fun autosave(text: String) {
+            fun autosave(title: String, text: String) {
+                editorTitle = title
                 editorText = text
                 val currentId = editingNoteId
-                if (text.isBlank()) {
+                if (title.isBlank() && text.isBlank()) {
                     if (currentId != null) {
                         updateNotes(notes.filterNot { it.id == currentId })
                         editingNoteId = null
                     }
                     return
                 }
-                val lines = text.lines()
-                val title = lines.firstOrNull()?.trim()?.take(60).orEmpty()
-                    .ifBlank { text.trim().take(60) }
-                val body = lines.drop(1).joinToString("\n").trim()
+                val noteTitle = title.trim().take(60).ifBlank {
+                    text.lines().firstOrNull()?.trim()?.take(60).orEmpty()
+                }
+                val body = text.trim()
                 if (currentId == null) {
                     val newId = System.currentTimeMillis()
                     editingNoteId = newId
                     updateNotes(
                         notes + Note(
                             id = newId,
-                            title = title,
+                            title = noteTitle,
                             body = body,
                             dateLabel = todayLabel()
                         )
@@ -59,7 +61,7 @@ class MainActivity : ComponentActivity() {
                         notes.map { note ->
                             if (note.id == currentId) {
                                 note.copy(
-                                    title = title,
+                                    title = noteTitle,
                                     body = body,
                                     dateLabel = todayLabel()
                                 )
@@ -74,16 +76,19 @@ class MainActivity : ComponentActivity() {
             CyraNoteTheme {
                 if (showEditor) {
                     NoteEditorScreen(
+                        title = editorTitle,
+                        onTitleChange = { autosave(it, editorText) },
                         text = editorText,
-                        onTextChange = { autosave(it) },
+                        onTextChange = { autosave(editorTitle, it) },
                         onBack = { showEditor = false }
                     )
                 } else {
                     NoteListScreen(
                         notes = notes,
                         onNotesChange = { updateNotes(it) },
-                        onAddNote = {
-                            editorText = ""
+                                                onAddNote = {
+                            editorTitle = ""
+                            editorText = "" 
                             editingNoteId = null
                             showEditor = true
                         }

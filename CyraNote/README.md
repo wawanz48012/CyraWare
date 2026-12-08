@@ -32,9 +32,10 @@ catatan baru.
 
 Editor memakai autosave: satu karakter saja yang diketik langsung tersimpan
 menjadi catatan di penyimpanan internal aplikasi, jadi menekan back atau
-menutup aplikasi tidak menghilangkan catatan itu. Judul catatan diambil dari
-baris pertama, isi berikutnya menjadi body. Menghapus seluruh teks di editor
-menghapus catatan autosave yang sedang ditulis.
+menutup aplikasi tidak menghilangkan catatan itu. Tulisan di atas editor
+adalah Subject atau judul catatan dan bisa diganti user; kalau Subject
+dikosongkan, judul diambil dari baris pertama isi catatan. Menghapus Subject
+dan seluruh teks di editor menghapus catatan autosave yang sedang ditulis.
 
 ## Tahap berikutnya
 

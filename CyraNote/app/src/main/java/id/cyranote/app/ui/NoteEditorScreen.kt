@@ -33,6 +33,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteEditorScreen(
+    title: String,
+    onTitleChange: (String) -> Unit,
     text: String,
     onTextChange: (String) -> Unit,
     onBack: () -> Unit
@@ -58,9 +60,28 @@ fun NoteEditorScreen(
                         }
                     },
                     title = {
-                        Text(
-                            text = "CyraNote",
-                            fontWeight = FontWeight.SemiBold
+                        BasicTextField(
+                            value = title,
+                            onValueChange = onTitleChange,
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.fillMaxWidth(),
+                            decorationBox = { innerTextField ->
+                                if (title.isEmpty()) {
+                                    Text(
+                                        text = "Subject",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                innerTextField()
+                            }
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

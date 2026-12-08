@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +73,7 @@ fun NoteEditorScreen(
     var menuExpanded by remember { mutableStateOf(false) }
     var showThemePicker by remember { mutableStateOf(false) }
     var showFind by remember { mutableStateOf(false) }
+    var accordionExpanded by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
     var findIndex by remember { mutableIntStateOf(0) }
     var undoStack by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -288,6 +291,41 @@ fun NoteEditorScreen(
                         IconButton(onClick = { showFind = false }) {
                             Text(text = "×", fontSize = 24.sp, color = headerTextColor)
                         }
+                    }
+                }
+                if (accordionExpanded) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .background(color.accordionBackground)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(16.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    IconButton(
+                        onClick = { accordionExpanded = !accordionExpanded },
+                        modifier = Modifier
+                            .offset(y = (-14).dp)
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(color.accordionBackground)
+                            .border(2.dp, Color.White, CircleShape)
+                    ) {
+                        Text(
+                            text = if (accordionExpanded) "^" else "v",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (color.darkText) {
+                                Color(0xFF1A1A1A)
+                            } else {
+                                Color.White
+                            }
+                        )
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)

@@ -86,7 +86,7 @@ fun NoteListScreen(
                         val content = if (exportMarkdown) {
                             "# ${note.title}\n\n${note.body}\n"
                         } else {
-                            note.body
+                            "${note.title}\n\n${note.body}\n"
                         }
                         output.write(content.toByteArray(Charsets.UTF_8))
                     } ?: error("File tidak bisa dibuka")
@@ -99,7 +99,7 @@ fun NoteListScreen(
     }
 
     val exportTxtLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("*/*")
+        contract = ActivityResultContracts.CreateDocument("text/plain")
     ) { uri -> writeExport(uri) }
 
     val exportMdLauncher = rememberLauncherForActivityResult(
@@ -231,7 +231,8 @@ fun NoteListScreen(
                                 exportNote = note
                                 showExportFormat = true
                             },
-                            onTheme = { themeNote = note }
+                            onTheme = { themeNote = note },
+                            onOpenNote = { onOpenNote(note) }
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                     }
@@ -301,7 +302,8 @@ private fun NoteBar(
     onPinToggle: () -> Unit,
     onDelete: () -> Unit,
     onExport: () -> Unit,
-    onTheme: () -> Unit
+    onTheme: () -> Unit,
+    onOpenNote: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -317,7 +319,7 @@ private fun NoteBar(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .combinedClickable(
-                    onClick = { onOpenNote(note) },
+                    onClick = onOpenNote,
                     onLongClick = { menuExpanded = true }
                 )
         ) {

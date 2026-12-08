@@ -144,7 +144,7 @@ fun NoteEditorScreen(
                         val content = if (exportMarkdown) {
                             "# $subject\n\n$text\n"
                         } else {
-                            "$subject\n\n$text\n"
+                            text
                         }
                         output.write(content.toByteArray(Charsets.UTF_8))
                     } ?: error("File tidak bisa dibuka")
@@ -157,7 +157,7 @@ fun NoteEditorScreen(
     }
 
     val exportTxtLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
+        contract = ActivityResultContracts.CreateDocument("*/*")
     ) { uri -> writeExport(uri) }
 
     val exportMdLauncher = rememberLauncherForActivityResult(

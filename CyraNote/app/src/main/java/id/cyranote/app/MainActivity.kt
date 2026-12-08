@@ -5,26 +5,103 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import id.cyranote.app.data.Note
+import id.cyranote.app.data.NoteStore
 import id.cyranote.app.ui.NoteEditorScreen
 import id.cyranote.app.ui.NoteListScreen
 import id.cyranote.app.ui.theme.CyraNoteTheme
+import java.util.Calendar
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            var notes by remember { mutableStateOf(NoteStore.load(this)) }
             var showEditor by rememberSaveable { mutableStateOf(false) }
+            var editorText by rememberSaveable { mutableStateOf("") }
+            var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+            fun updateNotes(newNotes: List<Note>) {
+                notes = newNotes
+                NoteStore.save(this, newNotes)
+            }
+
+            fun autosave(text: String) {
+                editorText = text
+                val currentId = editingNoteId
+                if (text.isBlank()) {
+                    if (currentId != null) {
+                        updateNotes(notes.filterNot { it.id == currentId })
+                        editingNoteId = null
+                    }
+                    return
+                }
+                val lines = text.lines()
+                val title = lines.firstOrNull()?.trim()?.take(60).orEmpty()
+                    .ifBlank { text.trim().take(60) }
+                val body = lines.drop(1).joinToString("\n").trim()
+                if (currentId == null) {
+                    val newId = System.currentTimeMillis()
+                    editingNoteId = newId
+                    updateNotes(
+                        notes + Note(
+                            id = newId,
+                            title = title,
+                            body = body,
+                            dateLabel = todayLabel()
+                        )
+                    )
+                } else {
+                    updateNotes(
+                        notes.map { note ->
+                            if (note.id == currentId) {
+                                note.copy(
+                                    title = title,
+                                    body = body,
+                                    dateLabel = todayLabel()
+                                )
+                            } else {
+                                note
+                            }
+                        }
+                    )
+                }
+            }
+
             CyraNoteTheme {
                 if (showEditor) {
-                    NoteEditorScreen(onBack = { showEditor = false })
+                    NoteEditorScreen(
+                        text = editorText,
+                        onTextChange = { autosave(it) },
+                        onBack = { showEditor = false }
+                    )
                 } else {
                     NoteListScreen(
-                        onAddNote = { showEditor = true }
+                        notes = notes,
+                        onNotesChange = { updateNotes(it) },
+                        onAddNote = {
+                            editorText = ""
+                            editingNoteId = null
+                            showEditor = true
+                        }
                     )
                 }
             }
         }
     }
+}
+
+private fun todayLabel(): String {
+    val months = listOf(
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    )
+    val calendar = Calendar.getInstance()
+    val day = calendar.get(Calendar.DAY_OF_MONTH)
+    val month = months[calendar.get(Calendar.MONTH)]
+    val year = calendar.get(Calendar.YEAR)
+    return "$day $month $year"
 }

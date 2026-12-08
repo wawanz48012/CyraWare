@@ -56,14 +56,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import id.cyranote.app.data.Note
 import id.cyranote.app.data.NoteColor
-import id.cyranote.app.data.sampleNotes
 import kotlinx.coroutines.launch
 
 @Composable
 fun NoteListScreen(
+    notes: List<Note>,
+    onNotesChange: (List<Note>) -> Unit,
     onAddNote: () -> Unit
 ) {
-    var notes by remember { mutableStateOf(sampleNotes) }
     var query by rememberSaveable { mutableStateOf("") }
     var exportNote by remember { mutableStateOf<Note?>(null) }
     var filterColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
@@ -192,17 +192,17 @@ fun NoteListScreen(
                         NoteBar(
                             note = note,
                             onPinToggle = {
-                                notes = notes.map { current ->
+                                onNotesChange(notes.map { current ->
                                     if (current.id == note.id) {
                                         current.copy(pinned = !current.pinned)
                                     } else {
                                         current
                                     }
-                                }
+                                })
                             },
                             onDelete = {
                                 val deleted = note
-                                notes = notes.filterNot { it.id == note.id }
+                                onNotesChange(notes.filterNot { it.id == note.id })
                                 scope.launch {
                                     val result = snackbarHostState.showSnackbar(
                                         message = "Catatan dihapus",
@@ -210,7 +210,7 @@ fun NoteListScreen(
                                         duration = SnackbarDuration.Short
                                     )
                                     if (result == SnackbarResult.ActionPerformed) {
-                                        notes = notes + deleted
+                                        onNotesChange(notes + deleted)
                                     }
                                 }
                             },
@@ -247,13 +247,13 @@ fun NoteListScreen(
             current = target.color,
             onDismiss = { themeNote = null },
             onConfirm = { selected ->
-                notes = notes.map { current ->
+                onNotesChange(notes.map { current ->
                     if (current.id == target.id) {
                         current.copy(color = selected)
                     } else {
                         current
                     }
-                }
+                })
                 themeNote = null
             }
         )

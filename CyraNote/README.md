@@ -31,8 +31,11 @@ Export menyimpan catatan sebagai file `.txt` lewat Android
 Storage Access Framework. Tombol `+` di kanan bawah list membuka editor
 catatan baru.
 
-Data list pada tahap ini masih contoh di memori dan belum tersimpan ke
-database, sehingga perubahan pin dan delete hilang saat aplikasi ditutup.
+Editor memakai autosave: satu karakter saja yang diketik langsung tersimpan
+menjadi catatan di penyimpanan internal aplikasi, jadi menekan back atau
+menutup aplikasi tidak menghilangkan catatan itu. Judul catatan diambil dari
+baris pertama, isi berikutnya menjadi body. Menghapus seluruh teks di editor
+menghapus catatan autosave yang sedang ditulis.
 
 ## Tahap berikutnya
 

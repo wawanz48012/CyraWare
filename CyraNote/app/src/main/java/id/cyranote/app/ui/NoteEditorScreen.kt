@@ -4,9 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +17,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -45,7 +51,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +87,11 @@ fun NoteEditorScreen(
     var undoStack by remember { mutableStateOf<List<String>>(emptyList()) }
     var redoStack by remember { mutableStateOf<List<String>>(emptyList()) }
     val bodyFocusRequester = remember { FocusRequester() }
+    val clipboardManager = LocalClipboardManager.current
+    val accordionPagerState = rememberPagerState(
+        initialPage = 3000,
+        pageCount = { Int.MAX_VALUE }
+    )
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -119,6 +132,59 @@ fun NoteEditorScreen(
                 start = text.indexOf(findQuery, start + findQuery.length, ignoreCase = true)
             }
             matches
+        }
+    }
+
+    fun selectedText(): String {
+        val selection = bodyValue.selection
+        return if (selection.collapsed) {
+            text
+        } else {
+            text.substring(selection.min, selection.max)
+        }
+    }
+
+    fun replaceSelection(replacement: String) {
+        val selection = bodyValue.selection
+        val start = if (selection.collapsed) selection.start else selection.min
+        val end = if (selection.collapsed) selection.start else selection.max
+        val newText = text.replaceRange(start, end, replacement)
+        undoStack = (undoStack + text).takeLast(100)
+        redoStack = emptyList()
+        bodyValue = TextFieldValue(
+            text = newText,
+            selection = TextRange(start + replacement.length)
+        )
+        onTextChange(newText)
+        bodyFocusRequester.requestFocus()
+    }
+
+    fun cutText() {
+        if (locked || text.isEmpty()) return
+        clipboardManager.setText(AnnotatedString(selectedText()))
+        if (bodyValue.selection.collapsed) {
+            undoStack = (undoStack + text).takeLast(100)
+            redoStack = emptyList()
+            bodyValue = TextFieldValue("")
+            onTextChange("")
+        } else {
+            replaceSelection("")
+        }
+    }
+
+    fun copyText() {
+        if (text.isEmpty()) return
+        clipboardManager.setText(AnnotatedString(selectedText()))
+        scope.launch {
+            snackbarHostState.showSnackbar("Teks disalin")
+        }
+    }
+
+    fun pasteText() {
+        if (locked) return
+        val clipboardText = clipboardManager.getText()?.text.orEmpty()
+        if (clipboardText.isNotEmpty()) {
+            replaceSelection(clipboardText)
         }
     }
 
@@ -297,9 +363,49 @@ fun NoteEditorScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(64.dp)
-                            .background(color.accordionBackground)
-                    )
+                            .height(75.dp)
+                            .background(color.accordionBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HorizontalPager(
+                            state = accordionPagerState,
+                            contentPadding = PaddingValues(horizontal = 140.dp),
+                            pageSpacing = 16.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { page ->
+                            val itemIndex = page % 3
+                            val icon = when (itemIndex) {
+                                0 -> "✂"
+                                1 -> "⧉"
+                                else -> "📋"
+                            }
+                            val isActive = page == accordionPagerState.currentPage
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        Color.White.copy(
+                                            alpha = if (isActive) 1f else 0.65f
+                                        )
+                                    )
+                                    .clickable {
+                                        when (itemIndex) {
+                                            0 -> cutText()
+                                            1 -> copyText()
+                                            else -> pasteText()
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = icon,
+                                    fontSize = 26.sp,
+                                    color = Color(0xFF1A1A1A)
+                                )
+                            }
+                        }
+                    }
                 }
                 Box(
                     modifier = Modifier

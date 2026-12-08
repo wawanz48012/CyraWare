@@ -46,7 +46,9 @@ dan Export. Footer editor berisi hitungan karakter serta tombol undo dan
 redo untuk riwayat teks catatan. Di bawah tengah header ada accordion
 berupa lingkaran kecil dengan v di dalamnya; background accordion adalah
 turunan warna tema yang lebih gelap dari header dan footer, bukan putih,
-dan tap lingkaran itu membuka atau menutup accordion.
+dan tap lingkaran itu membuka atau menutup accordion. Isi accordion adalah
+item persegi berisi icon saja untuk potong, salin, dan tempel, yang bisa
+di-slide ke kanan dan kiri secara infinite loop.
 
 ## Tahap berikutnya
 

@@ -36,6 +36,13 @@ menutup aplikasi tidak menghilangkan catatan itu. Tulisan di atas editor
 adalah Subject atau judul catatan dan bisa diganti user; kalau Subject
 dikosongkan, judul diambil dari baris pertama isi catatan. Menghapus Subject
 dan seluruh teks di editor menghapus catatan autosave yang sedang ditulis.
+Di kanan Subject ada ikon tema dan ikon titik tiga paling kanan. Ikon tema
+mengubah warna tema catatan ini, yang berubah hanya header dan footer
+editor, body catatan tetap putih. Menu titik tiga berisi Temukan untuk
+mencari kata di dalam catatan, Kunci untuk mengunci catatan agar harus
+dibuka kuncinya lagi di menu yang sama sebelum bisa diedit, Select All
+untuk memilih seluruh teks agar bisa dihapus dengan backspace keyboard,
+dan Export.
 
 ## Tahap berikutnya
 

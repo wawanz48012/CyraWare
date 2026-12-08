@@ -1,33 +1,56 @@
 package id.cyranote.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.cyranote.app.data.NoteColor
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,26 +60,71 @@ fun NoteEditorScreen(
     onTitleChange: (String) -> Unit,
     text: String,
     onTextChange: (String) -> Unit,
+    color: NoteColor,
+    onColorChange: (NoteColor) -> Unit,
+    locked: Boolean,
+    onLockedChange: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
+    var bodyValue by remember { mutableStateOf(TextFieldValue(text)) }
+    var menuExpanded by remember { mutableStateOf(false) }
+    var showThemePicker by remember { mutableStateOf(false) }
+    var showFind by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var findIndex by remember { mutableIntStateOf(0) }
+    val bodyFocusRequester = remember { FocusRequester() }
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val headerColor = color.noteBackground
+    val headerTextColor = if (color.darkText) Color(0xFF1A1A1A) else Color.White
+    val headerMutedColor = if (color.darkText) Color(0xFF5A5A5A) else Color(0xFFD9D9D9)
 
-    fun showStageMessage(action: String) {
-        scope.launch {
-            snackbarHostState.showSnackbar("$action belum aktif, menyusul di tahap berikutnya")
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val saved = runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { output ->
+                        val subject = title.ifBlank {
+                            text.lines().firstOrNull().orEmpty()
+                        }
+                        output.write(
+                            "$subject\n\n$text\n".toByteArray(Charsets.UTF_8)
+                        )
+                    } ?: error("File tidak bisa dibuka")
+                }.isSuccess
+                snackbarHostState.showSnackbar(
+                    if (saved) "Catatan diekspor" else "Export gagal"
+                )
+            }
+        }
+    }
+
+    val findMatches = remember(text, findQuery) {
+        if (findQuery.isBlank()) {
+            emptyList()
+        } else {
+            val matches = mutableListOf<Int>()
+            var start = text.indexOf(findQuery, ignoreCase = true)
+            while (start >= 0) {
+                matches.add(start)
+                start = text.indexOf(findQuery, start + findQuery.length, ignoreCase = true)
+            }
+            matches
         }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            Column {
+            Column(modifier = Modifier.background(headerColor)) {
                 TopAppBar(
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Text(text = "‹", fontSize = 32.sp)
+                            Text(text = "‹", fontSize = 32.sp, color = headerTextColor)
                         }
                     },
                     title = {
@@ -64,8 +132,9 @@ fun NoteEditorScreen(
                             value = title,
                             onValueChange = onTitleChange,
                             singleLine = true,
+                            readOnly = locked,
                             textStyle = TextStyle(
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = headerTextColor,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold
                             ),
@@ -75,7 +144,7 @@ fun NoteEditorScreen(
                                 if (title.isEmpty()) {
                                     Text(
                                         text = "Subject",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = headerMutedColor,
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -84,10 +153,141 @@ fun NoteEditorScreen(
                             }
                         )
                     },
+                    actions = {
+                        IconButton(onClick = { showThemePicker = true }) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.55f))
+                                    .border(1.dp, headerMutedColor, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(9.dp)
+                                            .clip(CircleShape)
+                                            .background(NoteColor.GREEN.swatch)
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(9.dp)
+                                            .clip(CircleShape)
+                                            .background(NoteColor.BLUE.swatch)
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(9.dp)
+                                            .clip(CircleShape)
+                                            .background(NoteColor.PURPLE.swatch)
+                                    )
+                                }
+                            }
+                        }
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
+                                Text(
+                                    text = "⋮",
+                                    fontSize = 26.sp,
+                                    color = headerTextColor
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Temukan") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showFind = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(if (locked) "Buka Kunci" else "Kunci")
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onLockedChange(!locked)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Select All") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        if (!locked) {
+                                            bodyValue = bodyValue.copy(
+                                                selection = TextRange(0, text.length)
+                                            )
+                                            bodyFocusRequester.requestFocus()
+                                        }
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Export") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        val safeName = title
+                                            .replace(Regex("[^A-Za-z0-9 _-]"), "")
+                                            .trim()
+                                            .ifBlank { "catatan" }
+                                        exportLauncher.launch("$safeName.txt")
+                                    }
+                                )
+                            }
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
+                        containerColor = headerColor
                     )
                 )
+                if (showFind) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = findQuery,
+                            onValueChange = {
+                                findQuery = it
+                                findIndex = 0
+                            },
+                            placeholder = { Text("Temukan kata...") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = {
+                                if (findMatches.isNotEmpty()) {
+                                    val start = findMatches[findIndex % findMatches.size]
+                                    bodyValue = bodyValue.copy(
+                                        selection = TextRange(
+                                            start,
+                                            start + findQuery.length
+                                        )
+                                    )
+                                    findIndex += 1
+                                    bodyFocusRequester.requestFocus()
+                                }
+                            }
+                        ) {
+                            Text(
+                                if (findQuery.isBlank()) {
+                                    "Berikutnya"
+                                } else {
+                                    "${findMatches.size} ditemukan"
+                                }
+                            )
+                        }
+                        IconButton(onClick = { showFind = false }) {
+                            Text(text = "×", fontSize = 24.sp, color = headerTextColor)
+                        }
+                    }
+                }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             }
         },
@@ -95,53 +295,64 @@ fun NoteEditorScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(headerColor)
                     .imePadding()
             ) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Text(
-                    text = "${text.length} karakter",
+                    text = "${text.length} karakter" +
+                        if (locked) " · Terkunci" else "",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp)
+                    color = headerMutedColor,
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        top = 10.dp,
+                        bottom = 10.dp
+                    )
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { showStageMessage("Export") },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Export")
-                    }
-                }
             }
         }
     ) { innerPadding ->
         BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
+            value = bodyValue,
+            onValueChange = { newValue ->
+                bodyValue = newValue
+                onTextChange(newValue.text)
+            },
+            readOnly = locked,
             textStyle = TextStyle(
-                color = MaterialTheme.colorScheme.onBackground,
+                color = Color(0xFF1A1A1A),
                 fontSize = 18.sp,
                 lineHeight = 27.sp
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color.White)
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .focusRequester(bodyFocusRequester),
             decorationBox = { innerTextField ->
                 if (text.isEmpty()) {
                     Text(
                         text = "Tulis catatanmu di sini...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color(0xFF8A8A8A),
                         fontSize = 18.sp,
                         lineHeight = 27.sp
                     )
                 }
                 innerTextField()
+            }
+        )
+    }
+
+    if (showThemePicker) {
+        ColorPickerDialog(
+            current = color,
+            onDismiss = { showThemePicker = false },
+            onConfirm = { selected ->
+                onColorChange(selected)
+                showThemePicker = false
             }
         )
     }

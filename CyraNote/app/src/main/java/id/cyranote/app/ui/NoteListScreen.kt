@@ -260,67 +260,6 @@ fun NoteListScreen(
     }
 }
 
-@Composable
-private fun ColorPickerDialog(
-    current: NoteColor,
-    onDismiss: () -> Unit,
-    onConfirm: (NoteColor) -> Unit
-) {
-    var pending by remember(current) { mutableStateOf(current) }
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = note.color.noteBackground,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                NoteColor.entries.chunked(2).forEach { rowColors ->
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        rowColors.forEach { color ->
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(42.dp)
-                                    .padding(5.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(color.swatch)
-                                    .border(
-                                        width = if (pending == color) 3.dp else 1.dp,
-                                        color = if (pending == color) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outline
-                                        },
-                                        shape = RoundedCornerShape(8.dp)
-                                    )
-                                    .clickable { pending = color }
-                            ) {
-                                if (color == NoteColor.BLANK) {
-                                    Canvas(modifier = Modifier.fillMaxSize()) {
-                                        drawLine(
-                                            color = Color(0xFFB8B8B8),
-                                            start = Offset(0f, size.height),
-                                            end = Offset(size.width, 0f),
-                                            strokeWidth = 2f
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(
-                    onClick = { onConfirm(pending) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Konfirmasi")
-                }
-            }
-        }
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NoteBar(

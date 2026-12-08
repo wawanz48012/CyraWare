@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import id.cyranote.app.data.Note
+import id.cyranote.app.data.NoteColor
 import id.cyranote.app.data.NoteStore
 import id.cyranote.app.ui.NoteEditorScreen
 import id.cyranote.app.ui.NoteListScreen
@@ -24,15 +25,25 @@ class MainActivity : ComponentActivity() {
             var editorTitle by rememberSaveable { mutableStateOf("") }
             var editorText by rememberSaveable { mutableStateOf("") }
             var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
+            var editorColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
+            var editorLocked by rememberSaveable { mutableStateOf(false) }
+            val editorColor = NoteColor.valueOf(editorColorName)
 
             fun updateNotes(newNotes: List<Note>) {
                 notes = newNotes
                 NoteStore.save(this, newNotes)
             }
 
-            fun autosave(title: String, text: String) {
+            fun autosave(
+                title: String,
+                text: String,
+                color: NoteColor = editorColor,
+                locked: Boolean = editorLocked
+            ) {
                 editorTitle = title
                 editorText = text
+                editorColorName = color.name
+                editorLocked = locked
                 val currentId = editingNoteId
                 if (title.isBlank() && text.isBlank()) {
                     if (currentId != null) {
@@ -53,7 +64,9 @@ class MainActivity : ComponentActivity() {
                             id = newId,
                             title = noteTitle,
                             body = body,
-                            dateLabel = todayLabel()
+                            dateLabel = todayLabel(),
+                            color = color,
+                            locked = locked
                         )
                     )
                 } else {
@@ -63,7 +76,9 @@ class MainActivity : ComponentActivity() {
                                 note.copy(
                                     title = noteTitle,
                                     body = body,
-                                    dateLabel = todayLabel()
+                                    dateLabel = todayLabel(),
+                                    color = color,
+                                    locked = locked
                                 )
                             } else {
                                 note
@@ -80,6 +95,14 @@ class MainActivity : ComponentActivity() {
                         onTitleChange = { autosave(it, editorText) },
                         text = editorText,
                         onTextChange = { autosave(editorTitle, it) },
+                        color = editorColor,
+                        onColorChange = {
+                            autosave(editorTitle, editorText, color = it)
+                        },
+                        locked = editorLocked,
+                        onLockedChange = {
+                            autosave(editorTitle, editorText, locked = it)
+                        },
                         onBack = { showEditor = false }
                     )
                 } else {

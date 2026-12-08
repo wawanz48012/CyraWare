@@ -15,15 +15,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var darkTheme by rememberSaveable { mutableStateOf(false) }
             var showEditor by rememberSaveable { mutableStateOf(false) }
-            CyraNoteTheme(darkTheme = darkTheme) {
+            CyraNoteTheme {
                 if (showEditor) {
                     NoteEditorScreen(onBack = { showEditor = false })
                 } else {
                     NoteListScreen(
-                        darkTheme = darkTheme,
-                        onToggleTheme = { darkTheme = !darkTheme },
                         onAddNote = { showEditor = true }
                     )
                 }

@@ -2,9 +2,11 @@ package id.cyranote.app.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
@@ -42,24 +46,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import id.cyranote.app.data.Note
+import id.cyranote.app.data.NoteColor
 import id.cyranote.app.data.sampleNotes
 import kotlinx.coroutines.launch
 
 @Composable
 fun NoteListScreen(
-    darkTheme: Boolean,
-    onToggleTheme: () -> Unit,
     onAddNote: () -> Unit
 ) {
     var notes by remember { mutableStateOf(sampleNotes) }
     var query by rememberSaveable { mutableStateOf("") }
     var exportNote by remember { mutableStateOf<Note?>(null) }
+    var filterColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
+    var showColorFilter by rememberSaveable { mutableStateOf(false) }
+    val filterColor = NoteColor.valueOf(filterColorName)
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -84,6 +93,9 @@ fun NoteListScreen(
     }
 
     val visibleNotes = notes
+        .filter { note ->
+            filterColor == NoteColor.BLANK || note.color == filterColor
+        }
         .filter { note ->
             query.isBlank() ||
                 note.title.contains(query, ignoreCase = true) ||
@@ -123,7 +135,7 @@ fun NoteListScreen(
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = onToggleTheme) {
+                IconButton(onClick = { showColorFilter = true }) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -132,11 +144,26 @@ fun NoteListScreen(
                             .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = if (darkTheme) "☀" else "☾",
-                            fontSize = 20.sp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row {
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(NoteColor.GREEN.swatch)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(NoteColor.BLUE.swatch)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(NoteColor.PURPLE.swatch)
+                            )
+                        }
                     }
                 }
             }
@@ -201,6 +228,78 @@ fun NoteListScreen(
             }
         }
     }
+
+    if (showColorFilter) {
+        ColorFilterDialog(
+            current = filterColor,
+            onDismiss = { showColorFilter = false },
+            onConfirm = { selected ->
+                filterColorName = selected.name
+                showColorFilter = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun ColorFilterDialog(
+    current: NoteColor,
+    onDismiss: () -> Unit,
+    onConfirm: (NoteColor) -> Unit
+) {
+    var pending by remember(current) { mutableStateOf(current) }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = note.color.noteBackground,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                NoteColor.entries.chunked(2).forEach { rowColors ->
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        rowColors.forEach { color ->
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(42.dp)
+                                    .padding(5.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(color.swatch)
+                                    .border(
+                                        width = if (pending == color) 3.dp else 1.dp,
+                                        color = if (pending == color) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.outline
+                                        },
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                    .clickable { pending = color }
+                            ) {
+                                if (color == NoteColor.BLANK) {
+                                    Canvas(modifier = Modifier.fillMaxSize()) {
+                                        drawLine(
+                                            color = Color(0xFFB8B8B8),
+                                            start = Offset(0f, size.height),
+                                            end = Offset(size.width, 0f),
+                                            strokeWidth = 2f
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = { onConfirm(pending) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Konfirmasi")
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -216,7 +315,7 @@ private fun NoteBar(
     Box {
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = note.color.noteBackground,
             modifier = Modifier
                 .fillMaxWidth()
                 .border(
@@ -251,7 +350,7 @@ private fun NoteBar(
                         text = note.title,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (note.color.darkText) Color(0xFF1A1A1A) else Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -260,7 +359,7 @@ private fun NoteBar(
                 Text(
                     text = note.body,
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (note.color.darkText) Color(0xFF5A5A5A) else Color(0xFFD9D9D9),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -268,7 +367,7 @@ private fun NoteBar(
                 Text(
                     text = note.dateLabel,
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (note.color.darkText) Color(0xFF8A8A8A) else Color(0xFFB8B8B8)
                 )
             }
         }

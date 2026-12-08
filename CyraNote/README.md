@@ -19,7 +19,11 @@ Offline, tanpa akun, tanpa iklan, tanpa internet.
 Tahap 1: struktur dasar proyek dan tampilan editor teks.
 
 Tahap 2: layar utama 3 lapis — header CyraNote dengan ikon tema di kanan,
-search bar di bawahnya, dan list bar catatan di bawah search. Tap tahan
+search bar di bawahnya, dan list bar catatan di bawah search. Ikon tema
+membuka pop-up palet warna di tengah layar: blank, pink, oranye, kuning,
+hijau, biru, ungu, hitam, abu, dan putih, tanpa nama warna di dalam
+pilihannya. Tombol Konfirmasi menjalankan filter warna dan menutup pop-up;
+blank menampilkan semua catatan. Tap tahan
 pada bar catatan membuka menu dengan tiga opsi saja: Pin/Unpin, Delete,
 dan Export. Export menyimpan catatan sebagai file `.txt` lewat Android
 Storage Access Framework. Tombol `+` di kanan bawah list membuka editor

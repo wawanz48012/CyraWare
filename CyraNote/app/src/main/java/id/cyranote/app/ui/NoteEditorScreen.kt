@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
@@ -89,22 +88,6 @@ fun NoteEditorScreen(
                         .fillMaxWidth()
                         .padding(12.dp)
                 ) {
-                    Button(
-                        onClick = { showStageMessage("Save") },
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp)
-                    ) {
-                        Text("Save")
-                    }
-                    OutlinedButton(
-                        onClick = { showStageMessage("Save As") },
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp)
-                    ) {
-                        Text("Save As")
-                    }
                     OutlinedButton(
                         onClick = { showStageMessage("Export") },
                         modifier = Modifier.weight(1f)

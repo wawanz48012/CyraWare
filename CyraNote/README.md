@@ -5,10 +5,9 @@ Bagian dari [CyraWare](../README.md), terpisah dari CyraScan.
 
 ## Konsep
 
-Satu area mengetik bebas, dengan tiga opsi penyimpanan:
+Satu area mengetik bebas dengan autosave ke penyimpanan internal aplikasi,
+tanpa tombol Save dan Save As, plus satu opsi keluar:
 
-- **Save** — simpan ke database internal aplikasi.
-- **Save As** — simpan sebagai entri catatan baru di aplikasi.
 - **Export** — simpan menjadi file teks `.txt` atau Markdown `.md` ke penyimpanan
   perangkat menggunakan Android Storage Access Framework.
 
@@ -39,6 +38,4 @@ menghapus catatan autosave yang sedang ditulis.
 
 ## Tahap berikutnya
 
-1. Save ke database internal aplikasi.
-2. Save As sebagai entri baru.
-3. Export `.txt` / `.md` lewat Storage Access Framework.
+1. Export `.txt` / `.md` dari editor lewat Storage Access Framework.

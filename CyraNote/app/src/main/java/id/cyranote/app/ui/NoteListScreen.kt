@@ -86,7 +86,7 @@ fun NoteListScreen(
                         val content = if (exportMarkdown) {
                             "# ${note.title}\n\n${note.body}\n"
                         } else {
-                            text
+                            note.body
                         }
                         output.write(content.toByteArray(Charsets.UTF_8))
                     } ?: error("File tidak bisa dibuka")

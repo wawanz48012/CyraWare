@@ -17,8 +17,15 @@ Offline, tanpa akun, tanpa iklan, tanpa internet.
 ## Status
 
 Tahap 1: struktur dasar proyek dan tampilan editor teks.
-Tombol Save, Save As, dan Export sudah tampil di antarmuka, tetapi fungsi
-penyimpanannya belum aktif. Fungsi tersebut dikerjakan pada tahap berikutnya.
+
+Tahap 2: layar utama 3 lapis — header CyraNote dengan ikon tema di kanan,
+search bar di bawahnya, dan list bar catatan di bawah search. Tap tahan
+pada bar catatan membuka menu dengan tiga opsi saja: Pin/Unpin, Delete,
+dan Export. Export menyimpan catatan sebagai file `.txt` lewat Android
+Storage Access Framework.
+
+Data list pada tahap ini masih contoh di memori dan belum tersimpan ke
+database, sehingga perubahan pin dan delete hilang saat aplikasi ditutup.
 
 ## Tahap berikutnya
 

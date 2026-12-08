@@ -3,15 +3,23 @@ package id.cyranote.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import id.cyranote.app.ui.NoteEditorScreen
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import id.cyranote.app.ui.NoteListScreen
 import id.cyranote.app.ui.theme.CyraNoteTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            CyraNoteTheme {
-                NoteEditorScreen()
+            var darkTheme by rememberSaveable { mutableStateOf(false) }
+            CyraNoteTheme(darkTheme = darkTheme) {
+                NoteListScreen(
+                    darkTheme = darkTheme,
+                    onToggleTheme = { darkTheme = !darkTheme }
+                )
             }
         }
     }

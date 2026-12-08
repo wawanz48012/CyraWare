@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -53,7 +54,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun NoteListScreen(
     darkTheme: Boolean,
-    onToggleTheme: () -> Unit
+    onToggleTheme: () -> Unit,
+    onAddNote: () -> Unit
 ) {
     var notes by remember { mutableStateOf(sampleNotes) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -90,7 +92,17 @@ fun NoteListScreen(
         .sortedWith(compareByDescending<Note> { it.pinned }.thenByDescending { it.id })
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onAddNote,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = CircleShape
+            ) {
+                Text(text = "+", fontSize = 28.sp)
+            }
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier

@@ -68,6 +68,7 @@ fun NoteListScreen(
     var exportNote by remember { mutableStateOf<Note?>(null) }
     var filterColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
     var showColorFilter by rememberSaveable { mutableStateOf(false) }
+    var themeNote by remember { mutableStateOf<Note?>(null) }
     val filterColor = NoteColor.valueOf(filterColorName)
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -220,7 +221,8 @@ fun NoteListScreen(
                                     .trim()
                                     .ifBlank { "catatan" }
                                 exportLauncher.launch("$safeName.txt")
-                            }
+                            },
+                            onTheme = { themeNote = note }
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                     }
@@ -230,7 +232,7 @@ fun NoteListScreen(
     }
 
     if (showColorFilter) {
-        ColorFilterDialog(
+        ColorPickerDialog(
             current = filterColor,
             onDismiss = { showColorFilter = false },
             onConfirm = { selected ->
@@ -239,10 +241,27 @@ fun NoteListScreen(
             }
         )
     }
+
+    themeNote?.let { target ->
+        ColorPickerDialog(
+            current = target.color,
+            onDismiss = { themeNote = null },
+            onConfirm = { selected ->
+                notes = notes.map { current ->
+                    if (current.id == target.id) {
+                        current.copy(color = selected)
+                    } else {
+                        current
+                    }
+                }
+                themeNote = null
+            }
+        )
+    }
 }
 
 @Composable
-private fun ColorFilterDialog(
+private fun ColorPickerDialog(
     current: NoteColor,
     onDismiss: () -> Unit,
     onConfirm: (NoteColor) -> Unit
@@ -308,7 +327,8 @@ private fun NoteBar(
     note: Note,
     onPinToggle: () -> Unit,
     onDelete: () -> Unit,
-    onExport: () -> Unit
+    onExport: () -> Unit,
+    onTheme: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -395,6 +415,13 @@ private fun NoteBar(
                 onClick = {
                     menuExpanded = false
                     onExport()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Tema") },
+                onClick = {
+                    menuExpanded = false
+                    onTheme()
                 }
             )
         }

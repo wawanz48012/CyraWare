@@ -24,8 +24,10 @@ membuka pop-up palet warna di tengah layar: blank, pink, oranye, kuning,
 hijau, biru, ungu, hitam, abu, dan putih, tanpa nama warna di dalam
 pilihannya. Tombol Konfirmasi menjalankan filter warna dan menutup pop-up;
 blank menampilkan semua catatan. Tap tahan
-pada bar catatan membuka menu dengan tiga opsi saja: Pin/Unpin, Delete,
-dan Export. Export menyimpan catatan sebagai file `.txt` lewat Android
+pada bar catatan membuka menu dengan empat opsi: Pin/Unpin, Delete,
+Export, dan Tema. Tema membuka pop-up palet warna yang sama untuk mengubah
+warna catatan itu saja, lalu Konfirmasi menerapkan dan menutup pop-up.
+Export menyimpan catatan sebagai file `.txt` lewat Android
 Storage Access Framework. Tombol `+` di kanan bawah list membuka editor
 catatan baru.
 

@@ -50,7 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -109,6 +111,7 @@ fun NoteEditorScreen(
     val headerColor = color.noteBackground
     val headerTextColor = if (color.darkText) Color(0xFF1A1A1A) else Color.White
     val headerMutedColor = if (color.darkText) Color(0xFF5A5A5A) else Color(0xFFD9D9D9)
+    val bodyLineHeight = size.lineHeight
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain")
@@ -698,6 +701,21 @@ fun NoteEditorScreen(
                             .width(4000.dp)
                     }
                 )
+                .drawBehind {
+                    val lineSpacing = bodyLineHeight.dp.toPx()
+                    val topPadding = 12.dp.toPx()
+                    val lineColor = color.accordionBackground.copy(alpha = 0.45f)
+                    var y = topPadding + lineSpacing
+                    while (y < this.size.height) {
+                        drawLine(
+                            color = lineColor,
+                            start = Offset(0f, y),
+                            end = Offset(this.size.width, y),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                        y += lineSpacing
+                    }
+                }
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .focusRequester(bodyFocusRequester),
             decorationBox = { innerTextField ->

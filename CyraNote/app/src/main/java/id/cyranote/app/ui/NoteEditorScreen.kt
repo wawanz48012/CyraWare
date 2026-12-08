@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -31,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -61,7 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import id.cyranote.app.data.NoteColor
+import id.cyranote.app.data.NoteSize
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,6 +80,10 @@ fun NoteEditorScreen(
     onColorChange: (NoteColor) -> Unit,
     locked: Boolean,
     onLockedChange: (Boolean) -> Unit,
+    wrap: Boolean,
+    onWrapChange: (Boolean) -> Unit,
+    size: NoteSize,
+    onSizeChange: (NoteSize) -> Unit,
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
@@ -83,6 +92,7 @@ fun NoteEditorScreen(
     var showThemePicker by remember { mutableStateOf(false) }
     var showFind by remember { mutableStateOf(false) }
     var accordionExpanded by remember { mutableStateOf(false) }
+    var showSizePicker by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
     var findIndex by remember { mutableIntStateOf(0) }
     var undoStack by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -412,6 +422,22 @@ fun NoteEditorScreen(
                                         exportLauncher.launch("$safeName.txt")
                                     }
                                 )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(if (wrap) "Warp  ✓" else "Warp")
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onWrapChange(!wrap)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Size  ›") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showSizePicker = true
+                                    }
+                                )
                             }
                         }
                     },
@@ -655,14 +681,23 @@ fun NoteEditorScreen(
             readOnly = locked,
             textStyle = TextStyle(
                 color = Color(0xFF1A1A1A),
-                fontSize = 18.sp,
-                lineHeight = 27.sp
+                fontSize = size.fontSize.sp,
+                lineHeight = size.lineHeight.sp
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.White)
                 .padding(innerPadding)
+                .then(
+                    if (wrap) {
+                        Modifier.fillMaxWidth()
+                    } else {
+                        Modifier
+                            .horizontalScroll(rememberScrollState())
+                            .width(4000.dp)
+                    }
+                )
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .focusRequester(bodyFocusRequester),
             decorationBox = { innerTextField ->
@@ -670,13 +705,45 @@ fun NoteEditorScreen(
                     Text(
                         text = "Tulis catatanmu di sini...",
                         color = Color(0xFF8A8A8A),
-                        fontSize = 18.sp,
-                        lineHeight = 27.sp
+                        fontSize = size.fontSize.sp,
+                        lineHeight = size.lineHeight.sp
                     )
                 }
                 innerTextField()
             }
         )
+    }
+
+    if (showSizePicker) {
+        Dialog(onDismissRequest = { showSizePicker = false }) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    NoteSize.entries.forEach { option ->
+                        TextButton(
+                            onClick = {
+                                onSizeChange(option)
+                                showSizePicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = option.label +
+                                    if (option == size) "  ✓" else "",
+                                fontSize = option.fontSize.sp,
+                                color = Color(0xFF1A1A1A),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (showThemePicker) {

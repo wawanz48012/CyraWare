@@ -42,7 +42,9 @@ editor, body catatan tetap putih. Menu titik tiga berisi Temukan untuk
 mencari kata di dalam catatan, Kunci untuk mengunci catatan agar harus
 dibuka kuncinya lagi di menu yang sama sebelum bisa diedit, Select All
 untuk memilih seluruh teks agar bisa dihapus dengan backspace keyboard,
-dan Export. Footer editor berisi hitungan karakter serta tombol undo dan
+Export, Warp untuk word wrap teks membungkus ke baris bawah, dan Size
+dengan lima pilihan ukuran line catatan ini: Tiny, Small, Normal, Big,
+dan Giant. Footer editor berisi hitungan karakter serta tombol undo dan
 redo untuk riwayat teks catatan. Header dan accordion dibuat 75% dari
 tinggi sebelumnya, footer 50%, agar body catatan lebih lega. Di bawah tengah header ada accordion
 berupa lingkaran kecil dengan v di dalamnya; background accordion adalah

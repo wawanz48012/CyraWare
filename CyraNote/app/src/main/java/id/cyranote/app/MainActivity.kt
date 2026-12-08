@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import id.cyranote.app.data.Note
 import id.cyranote.app.data.NoteColor
+import id.cyranote.app.data.NoteSize
 import id.cyranote.app.data.NoteStore
 import id.cyranote.app.ui.NoteEditorScreen
 import id.cyranote.app.ui.NoteListScreen
@@ -28,6 +29,9 @@ class MainActivity : ComponentActivity() {
             var editorColorName by rememberSaveable { mutableStateOf(NoteColor.BLANK.name) }
             var editorLocked by rememberSaveable { mutableStateOf(false) }
             val editorColor = NoteColor.valueOf(editorColorName)
+            var editorWrap by rememberSaveable { mutableStateOf(true) }
+            var editorSizeName by rememberSaveable { mutableStateOf(NoteSize.NORMAL.name) }
+            val editorSize = NoteSize.valueOf(editorSizeName)
 
             fun updateNotes(newNotes: List<Note>) {
                 notes = newNotes
@@ -38,12 +42,16 @@ class MainActivity : ComponentActivity() {
                 title: String,
                 text: String,
                 color: NoteColor = editorColor,
-                locked: Boolean = editorLocked
+                locked: Boolean = editorLocked,
+                wrap: Boolean = editorWrap,
+                size: NoteSize = editorSize
             ) {
                 editorTitle = title
                 editorText = text
                 editorColorName = color.name
                 editorLocked = locked
+                editorWrap = wrap
+                editorSizeName = size.name
                 val currentId = editingNoteId
                 if (title.isBlank() && text.isBlank()) {
                     if (currentId != null) {
@@ -66,7 +74,9 @@ class MainActivity : ComponentActivity() {
                             body = body,
                             dateLabel = todayLabel(),
                             color = color,
-                            locked = locked
+                            locked = locked,
+                            wrap = wrap,
+                            size = size
                         )
                     )
                 } else {
@@ -78,7 +88,9 @@ class MainActivity : ComponentActivity() {
                                     body = body,
                                     dateLabel = todayLabel(),
                                     color = color,
-                                    locked = locked
+                                    locked = locked,
+                                    wrap = wrap,
+                                    size = size
                                 )
                             } else {
                                 note
@@ -102,6 +114,14 @@ class MainActivity : ComponentActivity() {
                         locked = editorLocked,
                         onLockedChange = {
                             autosave(editorTitle, editorText, locked = it)
+                        },
+                        wrap = editorWrap,
+                        onWrapChange = {
+                            autosave(editorTitle, editorText, wrap = it)
+                        },
+                        size = editorSize,
+                        onSizeChange = {
+                            autosave(editorTitle, editorText, size = it)
                         },
                         onBack = { showEditor = false }
                     )

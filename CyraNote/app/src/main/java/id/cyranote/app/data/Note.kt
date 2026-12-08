@@ -7,7 +7,9 @@ data class Note(
     val dateLabel: String,
     val pinned: Boolean = false,
     val color: NoteColor = NoteColor.BLANK,
-    val locked: Boolean = false
+    val locked: Boolean = false,
+    val wrap: Boolean = true,
+    val size: NoteSize = NoteSize.NORMAL
 )
 
 val sampleNotes = listOf(

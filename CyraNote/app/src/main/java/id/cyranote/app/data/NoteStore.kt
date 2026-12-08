@@ -22,6 +22,10 @@ object NoteStore {
                     dateLabel = item.optString("dateLabel"),
                     pinned = item.optBoolean("pinned"),
                     locked = item.optBoolean("locked"),
+                    wrap = item.optBoolean("wrap", true),
+                    size = runCatching {
+                        NoteSize.valueOf(item.optString("size"))
+                    }.getOrDefault(NoteSize.NORMAL),
                     color = runCatching {
                         NoteColor.valueOf(item.optString("color"))
                     }.getOrDefault(NoteColor.BLANK)
@@ -42,6 +46,8 @@ object NoteStore {
                         .put("dateLabel", note.dateLabel)
                         .put("pinned", note.pinned)
                         .put("locked", note.locked)
+                        .put("wrap", note.wrap)
+                        .put("size", note.size.name)
                         .put("color", note.color.name)
                 )
             }

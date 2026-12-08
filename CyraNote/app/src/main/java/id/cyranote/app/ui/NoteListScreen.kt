@@ -86,7 +86,7 @@ fun NoteListScreen(
                         val content = if (exportMarkdown) {
                             "# ${note.title}\n\n${note.body}\n"
                         } else {
-                            "${note.title}\n\n${note.body}\n"
+                            note.body
                         }
                         output.write(content.toByteArray(Charsets.UTF_8))
                     } ?: error("File tidak bisa dibuka")
@@ -99,7 +99,7 @@ fun NoteListScreen(
     }
 
     val exportTxtLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
+        contract = ActivityResultContracts.CreateDocument("*/*")
     ) { uri -> writeExport(uri) }
 
     val exportMdLauncher = rememberLauncherForActivityResult(

@@ -73,6 +73,8 @@ fun NoteEditorScreen(
     var showFind by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
     var findIndex by remember { mutableIntStateOf(0) }
+    var undoStack by remember { mutableStateOf<List<String>>(emptyList()) }
+    var redoStack by remember { mutableStateOf<List<String>>(emptyList()) }
     val bodyFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -299,23 +301,80 @@ fun NoteEditorScreen(
                     .imePadding()
             ) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Text(
-                    text = "${text.length} karakter" +
-                        if (locked) " · Terkunci" else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = headerMutedColor,
-                    modifier = Modifier.padding(
-                        start = 16.dp,
-                        top = 10.dp,
-                        bottom = 10.dp
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${text.length} karakter" +
+                            if (locked) " · Terkunci" else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = headerMutedColor,
+                        modifier = Modifier.weight(1f)
                     )
-                )
+                    IconButton(
+                        onClick = {
+                            val previous = undoStack.lastOrNull()
+                            if (previous != null) {
+                                undoStack = undoStack.dropLast(1)
+                                redoStack = redoStack + text
+                                bodyValue = TextFieldValue(
+                                    text = previous,
+                                    selection = TextRange(previous.length)
+                                )
+                                onTextChange(previous)
+                            }
+                        },
+                        enabled = !locked && undoStack.isNotEmpty()
+                    ) {
+                        Text(
+                            text = "↶",
+                            fontSize = 24.sp,
+                            color = if (!locked && undoStack.isNotEmpty()) {
+                                headerTextColor
+                            } else {
+                                headerMutedColor
+                            }
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            val next = redoStack.lastOrNull()
+                            if (next != null) {
+                                redoStack = redoStack.dropLast(1)
+                                undoStack = undoStack + text
+                                bodyValue = TextFieldValue(
+                                    text = next,
+                                    selection = TextRange(next.length)
+                                )
+                                onTextChange(next)
+                            }
+                        },
+                        enabled = !locked && redoStack.isNotEmpty()
+                    ) {
+                        Text(
+                            text = "↷",
+                            fontSize = 24.sp,
+                            color = if (!locked && redoStack.isNotEmpty()) {
+                                headerTextColor
+                            } else {
+                                headerMutedColor
+                            }
+                        )
+                    }
+                }
             }
         }
     ) { innerPadding ->
         BasicTextField(
             value = bodyValue,
             onValueChange = { newValue ->
+                if (newValue.text != text) {
+                    undoStack = (undoStack + text).takeLast(100)
+                    redoStack = emptyList()
+                }
                 bodyValue = newValue
                 onTextChange(newValue.text)
             },

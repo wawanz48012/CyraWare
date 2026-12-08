@@ -42,7 +42,8 @@ editor, body catatan tetap putih. Menu titik tiga berisi Temukan untuk
 mencari kata di dalam catatan, Kunci untuk mengunci catatan agar harus
 dibuka kuncinya lagi di menu yang sama sebelum bisa diedit, Select All
 untuk memilih seluruh teks agar bisa dihapus dengan backspace keyboard,
-dan Export.
+dan Export. Footer editor berisi hitungan karakter serta tombol undo dan
+redo untuk riwayat teks catatan.
 
 ## Tahap berikutnya
 

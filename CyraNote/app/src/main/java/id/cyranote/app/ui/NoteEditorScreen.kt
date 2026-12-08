@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -114,6 +115,9 @@ fun NoteEditorScreen(
     val headerTextColor = if (color.darkText) Color(0xFF1A1A1A) else Color.White
     val headerMutedColor = if (color.darkText) Color(0xFF5A5A5A) else Color(0xFFD9D9D9)
     val bodyLineHeight = size.lineHeight
+    val cursorLine = text.take(bodyValue.selection.start.coerceIn(0, text.length))
+        .count { it == '\n' } + 1
+    val totalLines = text.count { it == '\n' } + 1
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain")
@@ -614,9 +618,15 @@ fun NoteEditorScreen(
                         text = "${text.length} karakter" +
                             if (locked) " · Terkunci" else "",
                         style = MaterialTheme.typography.bodySmall,
-                        color = headerMutedColor,
-                        modifier = Modifier.weight(1f)
+                        color = headerMutedColor
                     )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "Baris $cursorLine/$totalLines",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = headerMutedColor
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
                     IconButton(
                         onClick = {
                             val previous = undoStack.lastOrNull()
